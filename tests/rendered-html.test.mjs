@@ -111,5 +111,4 @@ test("serves the SIK-site embed preview", async () => {
   const html = await response.text();
   assert.match(html, /Freshman groups and ISOs/);
   assert.match(html, /sik-orientation-calendar/);
-  assert.match(html, /\/embed\.js/);
 });

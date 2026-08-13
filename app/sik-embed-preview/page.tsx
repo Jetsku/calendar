@@ -1,3 +1,5 @@
+import EmbedCalendar from "./EmbedCalendar";
+
 export default function SikEmbedPreview() {
   return (
     <main className="sik-preview-page">
@@ -17,8 +19,7 @@ export default function SikEmbedPreview() {
       </section>
 
       <section className="sik-preview-calendar" aria-label="Embedded orientation calendar preview">
-        <div id="sik-orientation-calendar" />
-        <script async src="/embed.js" />
+        <EmbedCalendar />
       </section>
     </main>
   );
