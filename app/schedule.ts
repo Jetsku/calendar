@@ -10,6 +10,7 @@ export type ScheduleEvent = {
   timeLabel: string;
   title: string;
   location?: string;
+  showLocation?: boolean;
   category: Category;
   note?: string;
   openEnded?: boolean;
@@ -47,7 +48,7 @@ const exchangeEvents: ScheduleEvent[] = [
   { id: "lunch-isos-monday", day: "monday", date: "2026-08-24", start: "12:00", calendarEnd: "14:00", timeLabel: "12:00–14:00", title: "Lunch with ISOs (paid)", location: "Maarintie 8", category: "guild" },
   { id: "frecycling-market", day: "monday", date: "2026-08-24", start: "13:30", calendarEnd: "14:00", timeLabel: "13:30–14:00", title: "fRecycling Market", location: "TUAS lobby, Maarintie 8", category: "school" },
   { id: "final-project", day: "monday", date: "2026-08-24", start: "14:00", calendarEnd: "14:30", timeLabel: "14:00–14:30", title: "Final Project (for 4 fuksis only)", location: "TUAS lobby", category: "school" },
-  { id: "elec-guilds", day: "monday", date: "2026-08-24", start: "14:45", calendarEnd: "16:00", timeLabel: "14:45–16:00", title: "Student Guilds in ELEC", location: "TU2", category: "guild" },
+  { id: "elec-guilds", day: "monday", date: "2026-08-24", start: "14:45", calendarEnd: "16:00", timeLabel: "14:45–16:00", title: "Student Guilds in ELEC", location: "TU2", showLocation: true, category: "guild" },
   { id: "overall-gala", day: "monday", date: "2026-08-24", start: "16:00", calendarEnd: "20:00", timeLabel: "16:00 →", title: "Overall Gala & Varauksen Purku", location: "Smökki", category: "guild", openEnded: true },
 
   { id: "lunch-campus-tour", day: "tuesday", date: "2026-08-25", start: "11:00", calendarEnd: "13:00", timeLabel: "11:00–13:00", title: "Lunch with ISOs + Campus tour", category: "guild" },
@@ -77,7 +78,7 @@ const masterEvents: ScheduleEvent[] = [
   { id: "master-welcome-elec", day: "monday", date: "2026-08-24", start: "10:30", calendarEnd: "11:30", timeLabel: "10:30–11:30", title: "Welcome to ELEC", location: "TU2, Maarintie 8", category: "school" },
   { id: "master-lunch-isos-monday", day: "monday", date: "2026-08-24", start: "11:30", calendarEnd: "13:00", timeLabel: "11:30–13:00", title: "Lunch with ISOs", location: "Maarintie 8", category: "guild" },
   { id: "master-studying-aalto", day: "monday", date: "2026-08-24", start: "13:00", calendarEnd: "14:30", timeLabel: "13:00–14:30", title: "Studying at Aalto", location: "TU2 / AS1, Maarintie 8", category: "school" },
-  { id: "master-elec-guilds", day: "monday", date: "2026-08-24", start: "14:45", calendarEnd: "16:00", timeLabel: "14:45–16:00", title: "Student Guilds in ELEC", location: "TU2", category: "guild" },
+  { id: "master-elec-guilds", day: "monday", date: "2026-08-24", start: "14:45", calendarEnd: "16:00", timeLabel: "14:45–16:00", title: "Student Guilds in ELEC", location: "TU2", showLocation: true, category: "guild" },
   { id: "master-overall-gala", day: "monday", date: "2026-08-24", start: "16:00", calendarEnd: "20:00", timeLabel: "16:00 →", title: "Overall Gala & Varauksen Purku", location: "Smökki", category: "guild", openEnded: true },
 
   { id: "master-programme-welcome", day: "tuesday", date: "2026-08-25", start: "09:30", calendarEnd: "10:30", timeLabel: "09:30–10:30", title: "Programme welcome session", location: "Various places", category: "school" },

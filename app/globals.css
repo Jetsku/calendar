@@ -530,6 +530,10 @@ a:focus-visible {
   display: none;
 }
 
+.event-short.event-show-location .location {
+  display: flex;
+}
+
 .event-short .event-note { display: none; }
 
 .event-short h3 {
