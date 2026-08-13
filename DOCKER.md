@@ -4,11 +4,9 @@ The image contains the complete static calendar, both linked `.ics` feeds, and t
 
 ## Build and test locally
 
-Replace `YOUR_DOCKERHUB_USERNAME` with the Docker Hub account or organization that will own the image.
-
 ```bash
-docker build -t YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:2026 .
-docker run --rm -p 8080:8080 YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:2026
+docker build -t jetsku/calendar:latest .
+docker run --rm -p 8080:8080 jetsku/calendar:latest
 ```
 
 Open `http://localhost:8080`. The container health endpoint is `http://localhost:8080/healthz`.
@@ -17,7 +15,7 @@ Open `http://localhost:8080`. The container health endpoint is `http://localhost
 
 ```bash
 docker login
-docker push YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:2026
+docker push jetsku/calendar:latest
 ```
 
 To build and upload both common server architectures in one command, use Docker Buildx instead:
@@ -25,26 +23,44 @@ To build and upload both common server architectures in one command, use Docker 
 ```bash
 docker buildx build \
   --platform linux/amd64,linux/arm64 \
-  -t YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:2026 \
+  -t jetsku/calendar:latest \
   --push .
 ```
 
-Optionally publish the same image as `latest`:
+## Automatic publishing
+
+The included `.github/workflows/publish-docker.yml` workflow publishes these images after every push to `main` or `master`:
+
+```text
+jetsku/calendar:latest
+jetsku/calendar:sha-<git commit>
+```
+
+One-time GitHub setup:
+
+1. Create a Docker Hub personal access token with Read & Write permission.
+2. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
+3. Create a repository secret named `DOCKERHUB_TOKEN` and paste the token as its value.
+4. Push to `main` or `master`, or run **Publish Docker image** manually from the Actions tab.
+
+The Docker Hub password is never stored in the repository.
+
+Optionally publish a dated image manually:
 
 ```bash
-docker tag YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:2026 YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:latest
-docker push YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:latest
+docker tag jetsku/calendar:latest jetsku/calendar:2026-08-13
+docker push jetsku/calendar:2026-08-13
 ```
 
 ## Run on the SIK server
 
 ```bash
-docker pull YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:2026
+docker pull jetsku/calendar:latest
 docker run -d \
   --name sik-orientation-calendar \
   --restart unless-stopped \
   -p 127.0.0.1:8080:8080 \
-  YOUR_DOCKERHUB_USERNAME/sik-orientation-calendar:2026
+  jetsku/calendar:latest
 ```
 
 The IT department should route a permanent HTTPS hostname, preferably `orientation.sahkoinsinoorikilta.fi`, to `http://127.0.0.1:8080`. Keep that hostname unchanged after students subscribe to the calendars.
