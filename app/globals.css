@@ -544,6 +544,13 @@ a:focus-visible {
   -webkit-line-clamp: 2;
 }
 
+.event-short.event-show-full-title h3 {
+  margin-top: 2px;
+  font-size: 0.6rem;
+  line-height: 1.02;
+  -webkit-line-clamp: 3;
+}
+
 .event-overlap.event-short h3 {
   font-size: 0.65rem;
   -webkit-line-clamp: 3;

@@ -11,6 +11,7 @@ export type ScheduleEvent = {
   title: string;
   location?: string;
   showLocation?: boolean;
+  showFullTitle?: boolean;
   category: Category;
   note?: string;
   openEnded?: boolean;
@@ -97,7 +98,7 @@ const masterEvents: ScheduleEvent[] = [
   { id: "master-welcome-fair", day: "thursday", date: "2026-08-27", start: "10:30", calendarEnd: "12:30", timeLabel: "10:30–12:30", title: "Aalto Welcome Fair", location: "Otakaari 1", category: "school" },
   { id: "master-better-student-life", day: "thursday", date: "2026-08-27", start: "12:30", calendarEnd: "14:00", timeLabel: "12:30–14:00", title: "Better student life at Aalto", location: "Hall A, Otakaari 1", category: "school" },
   { id: "master-online-campus-tour", day: "thursday", date: "2026-08-27", start: "14:00", calendarEnd: "15:00", timeLabel: "14:00–15:00", title: "Online campus tour", location: "Online", category: "school" },
-  { id: "master-aalto-bsc-info", day: "thursday", date: "2026-08-27", start: "16:00", calendarEnd: "16:45", timeLabel: "16:00–16:45", title: "Info session for Aalto BSc graduates", location: "Online", category: "school", note: "For Aalto BSc graduates" },
+  { id: "master-aalto-bsc-info", day: "thursday", date: "2026-08-27", start: "16:00", calendarEnd: "16:45", timeLabel: "16:00–16:45", title: "Info session for Aalto BSc graduates", location: "Online", showFullTitle: true, category: "school", note: "For Aalto BSc graduates" },
   { id: "master-sik-as", day: "thursday", date: "2026-08-27", start: "16:00", calendarEnd: "17:00", timeLabel: "16:00–17:00", title: "SIK×AS fun", location: "Otaniemi", category: "guild" },
 
   { id: "master-lunch-isos-friday", day: "friday", date: "2026-08-28", start: "10:30", calendarEnd: "11:30", timeLabel: "10:30–11:30", title: "Lunch with ISOs", location: "Otaniemi", category: "guild" },

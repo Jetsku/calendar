@@ -316,7 +316,7 @@ export default function Home() {
                     const eventLane = eventLanes.get(event.id);
                     return (
                       <article
-                        className={`event-card event-${event.category} ${getDurationClass(event.start, event.calendarEnd)} ${event.showLocation ? "event-show-location" : ""} ${eventLane && eventLane.laneCount > 1 ? "event-overlap" : ""} ${continuesPastGrid ? "event-continues" : ""}`}
+                        className={`event-card event-${event.category} ${getDurationClass(event.start, event.calendarEnd)} ${event.showLocation ? "event-show-location" : ""} ${event.showFullTitle ? "event-show-full-title" : ""} ${eventLane && eventLane.laneCount > 1 ? "event-overlap" : ""} ${continuesPastGrid ? "event-continues" : ""}`}
                         id={`${audience}-${event.id}`}
                         key={event.id}
                         style={getEventStyle(event, eventLane, calendarStartMinutes, hourHeight)}
