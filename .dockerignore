@@ -1,0 +1,15 @@
+.git
+.github
+.next
+.vinext
+dist
+node_modules
+out
+outputs
+work
+coverage
+.pnpm-store
+.env*
+*.log
+*.tar.gz
+*.zip

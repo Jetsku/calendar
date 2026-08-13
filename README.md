@@ -12,6 +12,8 @@ The project provides:
 
 See [EMBEDDING.md](./EMBEDDING.md) for the copy-paste integration and maintenance instructions.
 
+For Docker Hub and server deployment, see [DOCKER.md](./DOCKER.md).
+
 ## Local development
 
 Requirements: Node.js 22.13 or newer.
