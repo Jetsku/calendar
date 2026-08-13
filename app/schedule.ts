@@ -20,8 +20,8 @@ export const scheduleMeta = {
   title: "SIK Orientation Week 2026",
   timeZone: "Europe/Helsinki",
   calendarFileName: "sik-orientation-week-2026.ics",
-  calendarSequence: 6,
-  lastModifiedUtc: "20260813T113703Z",
+  calendarSequence: 7,
+  lastModifiedUtc: "20260813T113855Z",
 } as const;
 
 export const audienceNames: Record<Audience, string> = {
@@ -94,7 +94,7 @@ const masterEvents: ScheduleEvent[] = [
   { id: "master-otaorienteering", day: "wednesday", date: "2026-08-26", start: "17:00", calendarEnd: "20:00", timeLabel: "17:00 →", title: "OtaOrienteering", location: "Amphitheater, Otakaari 1", category: "kvtmk", openEnded: true },
 
   { id: "master-registration-clinic-4", day: "thursday", date: "2026-08-27", start: "09:00", calendarEnd: "10:30", timeLabel: "09:00–10:30", title: "Study plan and course registration clinic 4", location: "TU3, Maarintie 8", category: "school" },
-  { id: "master-welcome-fair", day: "thursday", date: "2026-08-27", start: "10:30", calendarEnd: "13:00", timeLabel: "10:30–13:00", title: "Aalto Welcome Fair", location: "Otakaari 1", category: "school" },
+  { id: "master-welcome-fair", day: "thursday", date: "2026-08-27", start: "10:30", calendarEnd: "12:30", timeLabel: "10:30–12:30", title: "Aalto Welcome Fair", location: "Otakaari 1", category: "school" },
   { id: "master-better-student-life", day: "thursday", date: "2026-08-27", start: "12:30", calendarEnd: "14:00", timeLabel: "12:30–14:00", title: "Better student life at Aalto", location: "Hall A, Otakaari 1", category: "school" },
   { id: "master-online-campus-tour", day: "thursday", date: "2026-08-27", start: "14:00", calendarEnd: "15:00", timeLabel: "14:00–15:00", title: "Online campus tour", location: "Online", category: "school" },
   { id: "master-aalto-bsc-info", day: "thursday", date: "2026-08-27", start: "16:00", calendarEnd: "16:45", timeLabel: "16:00–16:45", title: "Info session for Aalto BSc graduates", location: "Online", category: "school", note: "For Aalto BSc graduates" },

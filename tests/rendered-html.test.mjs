@@ -98,6 +98,7 @@ test("serves the separate Master's calendar from the audience URL", async () => 
   assert.match(calendarEvent(calendar, "Study plan and course registration clinic 2"), /DTSTART.*T143000[\s\S]*DTEND.*T154500/);
   assert.match(calendarEvent(calendar, "Teekkari Life Lecture"), /LOCATION:Hall A\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Display your academic integrity and intelligence"), /DTSTART.*T134500[\s\S]*DTEND.*T154500[\s\S]*LOCATION:AS2/);
+  assert.match(calendarEvent(calendar, "Aalto Welcome Fair"), /DTSTART.*T103000[\s\S]*DTEND.*T123000/);
   assert.match(calendarEvent(calendar, "Better student life at Aalto"), /DTSTART.*T123000[\s\S]*DTEND.*T140000[\s\S]*LOCATION:Hall A\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Info session for Aalto BSc graduates"), /DTSTART.*T160000[\s\S]*DTEND.*T164500/);
   assert.match(calendarEvent(calendar, "Info on tuition fees and scholarships"), /DTSTART.*T120000[\s\S]*DTEND.*T124500/);
