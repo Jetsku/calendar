@@ -295,6 +295,7 @@ a:focus-visible {
 
 .week-calendar {
   --hour-height: 88px;
+  --calendar-hours: 10;
   display: grid;
   grid-template-columns: 72px repeat(5, minmax(190px, 1fr));
   min-width: 1040px;
@@ -359,7 +360,7 @@ a:focus-visible {
 .time-axis,
 .day-track {
   position: relative;
-  height: calc(var(--hour-height) * 10);
+  height: calc(var(--hour-height) * var(--calendar-hours));
 }
 
 .time-axis {
@@ -516,12 +517,13 @@ a:focus-visible {
 }
 
 .event-compact h3 {
+  display: -webkit-box;
   margin: 2px 0 0;
   overflow: hidden;
-  font-size: 0.63rem;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.57rem;
+  line-height: 1.08;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .event-short .location {

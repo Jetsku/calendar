@@ -44,9 +44,9 @@ test("server-renders the embeddable calendar", async () => {
   assert.match(html, /Choose student programme/i);
   assert.match(html, /Subscribe/);
   assert.match(html, /24(?:—|&mdash;)28/);
-  assert.match(html, /08:00/);
+  assert.match(html, /10:00/);
   assert.match(html, /18:00/);
-  assert.match(html, /Scrollable weekly calendar from 8 AM to 6 PM/);
+  assert.match(html, /Scrollable weekly calendar from 10 AM to 6 PM/);
 });
 
 test("serves the exchange calendar by default", async () => {
@@ -74,11 +74,12 @@ test("serves the exchange calendar by default", async () => {
   assert.match(calendarEvent(calendar, "Finnish way of living"), /DTSTART.*T134500[\s\S]*DTEND.*T151500/);
   assert.match(calendarEvent(calendar, "How to make the most of your exchange"), /LOCATION:U2\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Friendling"), /LOCATION:U2\\, Otakaari 1/);
-  assert.match(calendarEvent(calendar, "Welcome Fair"), /LOCATION:Undergraduate Centre lobby/);
-  assert.match(calendarEvent(calendar, "Better student life at Aalto"), /LOCATION:A-Hall\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Lunch break"), /DTSTART.*T120000[\s\S]*DTEND.*T143000/);
+  assert.match(calendarEvent(calendar, "Welcome Fair"), /DTSTART.*T120000[\s\S]*DTEND.*T150000[\s\S]*LOCATION:Undergraduate Centre lobby/);
+  assert.match(calendarEvent(calendar, "Better student life at Aalto"), /DTSTART.*T143000[\s\S]*DTEND.*T153000[\s\S]*LOCATION:A-Hall\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Feedback session"), /LOCATION:Learning Hub/);
-  assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 23);
-  assert.equal((calendar.match(/UID:/g) ?? []).length, 23);
+  assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 24);
+  assert.equal((calendar.match(/UID:/g) ?? []).length, 24);
 });
 
 test("serves the separate Master's calendar from the audience URL", async () => {

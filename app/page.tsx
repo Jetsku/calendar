@@ -18,22 +18,24 @@ const filters: Array<{ key: "all" | Category; label: string }> = [
   { key: "kvtmk", label: "KVTMK" },
 ];
 
-const CALENDAR_START_MINUTES = 8 * 60;
 const CALENDAR_END_MINUTES = 18 * 60;
+const CALENDAR_START_BY_AUDIENCE: Record<Audience, number> = {
+  exchange: 10 * 60,
+  master: 8 * 60,
+};
 const HOUR_HEIGHT = 88;
 const EVENING_EXTENSION_HEIGHT = 110;
-const hourLabels = Array.from({ length: 11 }, (_, index) => 8 + index);
 
 function toMinutes(time: string) {
   const [hours, minutes] = time.split(":").map(Number);
   return (hours * 60) + minutes;
 }
 
-function getEventPosition(start: string, end: string) {
-  const startMinutes = Math.max(toMinutes(start), CALENDAR_START_MINUTES);
+function getEventPosition(start: string, end: string, calendarStartMinutes: number) {
+  const startMinutes = Math.max(toMinutes(start), calendarStartMinutes);
   const rawEndMinutes = toMinutes(end);
   const endMinutes = Math.min(rawEndMinutes, CALENDAR_END_MINUTES);
-  const top = ((startMinutes - CALENDAR_START_MINUTES) / 60) * HOUR_HEIGHT;
+  const top = ((startMinutes - calendarStartMinutes) / 60) * HOUR_HEIGHT;
   const gridHeight = Math.max(((endMinutes - startMinutes) / 60) * HOUR_HEIGHT, 38);
   const height = gridHeight + (rawEndMinutes > CALENDAR_END_MINUTES ? EVENING_EXTENSION_HEIGHT : 0);
 
@@ -93,8 +95,8 @@ function getEventLanes(events: ScheduleEvent[]) {
   return result;
 }
 
-function getEventStyle(event: ScheduleEvent, lane: EventLane | undefined) {
-  const style = getEventPosition(event.start, event.calendarEnd);
+function getEventStyle(event: ScheduleEvent, lane: EventLane | undefined, calendarStartMinutes: number) {
+  const style = getEventPosition(event.start, event.calendarEnd, calendarStartMinutes);
   if (!lane || lane.laneCount === 1) return style;
 
   const width = 100 / lane.laneCount;
@@ -116,6 +118,11 @@ export default function Home() {
       : scheduleByAudience[audience].filter((event) => event.category === activeCategory),
     [activeCategory, audience],
   );
+
+  const calendarStartMinutes = CALENDAR_START_BY_AUDIENCE[audience];
+  const calendarStartHour = calendarStartMinutes / 60;
+  const calendarHours = (CALENDAR_END_MINUTES - calendarStartMinutes) / 60;
+  const hourLabels = Array.from({ length: calendarHours + 1 }, (_, index) => calendarStartHour + index);
 
   const calendarPath = `/orientation-week-2026.ics?audience=${audience}`;
 
@@ -257,10 +264,13 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="calendar-scroll" tabIndex={0} aria-label="Scrollable weekly calendar from 8 AM to 6 PM">
+        <div className="calendar-scroll" tabIndex={0} aria-label={`Scrollable weekly calendar from ${calendarStartHour} AM to 6 PM`}>
           <div
             className="week-calendar"
-            style={{ "--hour-height": `${HOUR_HEIGHT}px` } as CSSProperties}
+            style={{
+              "--hour-height": `${HOUR_HEIGHT}px`,
+              "--calendar-hours": calendarHours,
+            } as CSSProperties}
           >
             <div className="time-corner" aria-hidden="true">
               <span>Helsinki</span>
@@ -276,9 +286,9 @@ export default function Home() {
             <div className="time-axis" aria-hidden="true">
               {hourLabels.map((hour) => (
                 <span
-                  className={`time-label ${hour === 8 ? "time-label-first" : ""} ${hour === 18 ? "time-label-last" : ""}`}
+                  className={`time-label ${hour === calendarStartHour ? "time-label-first" : ""} ${hour === 18 ? "time-label-last" : ""}`}
                   key={hour}
-                  style={{ top: `${(hour - 8) * HOUR_HEIGHT}px` }}
+                  style={{ top: `${(hour - calendarStartHour) * HOUR_HEIGHT}px` }}
                 >
                   {String(hour).padStart(2, "0")}:00
                 </span>
@@ -304,7 +314,7 @@ export default function Home() {
                         className={`event-card event-${event.category} ${getDurationClass(event.start, event.calendarEnd)} ${continuesPastGrid ? "event-continues" : ""}`}
                         id={`${audience}-${event.id}`}
                         key={event.id}
-                        style={getEventStyle(event, eventLanes.get(event.id))}
+                        style={getEventStyle(event, eventLanes.get(event.id), calendarStartMinutes)}
                         aria-label={`${event.timeLabel}, ${event.title}${event.location ? `, ${event.location}` : ""}${event.note ? `, ${event.note}` : ""}`}
                       >
                         <div className="event-topline">
@@ -357,7 +367,7 @@ export default function Home() {
             <span className="legend-kvtmk">KVTMK</span>
           </div>
           <p>
-            The shared 08:00–18:00 axis keeps equal times aligned across every day.
+            The shared {String(calendarStartHour).padStart(2, "0")}:00–18:00 axis keeps equal times aligned across every day.
             Open-ended evening events continue below the grid. Times use Europe/Helsinki.
           </p>
         </footer>
