@@ -7,11 +7,11 @@ This package exposes two stable public resources:
 
 ## Recommended embed
 
-Place these two lines immediately after the **Freshman groups and ISOs** section. Replace `CALENDAR-HOST` with the deployed calendar host (keep it unchanged after launch).
+Place these two lines immediately after the **Freshman groups and ISOs** section.
 
 ```html
 <div id="sik-orientation-calendar"></div>
-<script async src="https://CALENDAR-HOST/embed.js"></script>
+<script async src="https://sik-orientation-2026.jereoino-03.chatgpt.site/embed.js"></script>
 ```
 
 The script creates an accessible, full-width iframe and automatically keeps its height in sync with the calendar at desktop and mobile widths. The iframe isolates the module from the existing site's styled-components CSS.
@@ -24,7 +24,7 @@ If the site's Content Security Policy is restrictive, allow the calendar host in
 
 ```html
 <iframe
-  src="https://CALENDAR-HOST/"
+  src="https://sik-orientation-2026.jereoino-03.chatgpt.site/"
   title="SIK Orientation Week 2026 schedule"
   loading="lazy"
   style="display:block;width:100%;height:1400px;border:0"
@@ -38,7 +38,7 @@ The fallback is functional but cannot resize itself automatically.
 Give students this URL when an app asks for **Subscribe by URL**, **From URL**, or **Add calendar by URL**:
 
 ```text
-https://CALENDAR-HOST/orientation-week-2026.ics
+https://sik-orientation-2026.jereoino-03.chatgpt.site/orientation-week-2026.ics
 ```
 
 Importing or downloading an `.ics` file creates a one-time snapshot. Subscribing to the HTTPS URL is what enables later updates. Calendar apps decide how often they refresh remote feeds.
@@ -59,3 +59,5 @@ For an update:
 4. Redeploy to the same public host.
 
 The module and subscription feed will then contain the same updated data. Keep the host and `/orientation-week-2026.ics` path stable for existing subscribers.
+
+If SIK later self-hosts this package or gives it a guild-controlled subdomain, replace the host in the two snippets above before launch. Once students have subscribed, keep that chosen feed URL permanent.
