@@ -297,8 +297,8 @@ a:focus-visible {
   --hour-height: 88px;
   --calendar-hours: 10;
   display: grid;
-  grid-template-columns: 72px repeat(5, minmax(190px, 1fr));
-  min-width: 1040px;
+  grid-template-columns: 72px repeat(5, minmax(220px, 1fr));
+  min-width: 1172px;
   background: var(--white);
 }
 
@@ -537,6 +537,16 @@ a:focus-visible {
   margin-top: 5px;
   overflow: hidden;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.event-overlap.event-short h3 {
+  font-size: 0.65rem;
+  -webkit-line-clamp: 3;
+}
+
+.event-overlap.event-compact h3 {
+  font-size: 0.55rem;
   -webkit-line-clamp: 2;
 }
 

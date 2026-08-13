@@ -23,7 +23,10 @@ const CALENDAR_START_BY_AUDIENCE: Record<Audience, number> = {
   exchange: 10 * 60,
   master: 8 * 60,
 };
-const HOUR_HEIGHT = 88;
+const HOUR_HEIGHT_BY_AUDIENCE: Record<Audience, number> = {
+  exchange: 104,
+  master: 88,
+};
 const EVENING_EXTENSION_HEIGHT = 110;
 
 function toMinutes(time: string) {
@@ -31,12 +34,12 @@ function toMinutes(time: string) {
   return (hours * 60) + minutes;
 }
 
-function getEventPosition(start: string, end: string, calendarStartMinutes: number) {
+function getEventPosition(start: string, end: string, calendarStartMinutes: number, hourHeight: number) {
   const startMinutes = Math.max(toMinutes(start), calendarStartMinutes);
   const rawEndMinutes = toMinutes(end);
   const endMinutes = Math.min(rawEndMinutes, CALENDAR_END_MINUTES);
-  const top = ((startMinutes - calendarStartMinutes) / 60) * HOUR_HEIGHT;
-  const gridHeight = Math.max(((endMinutes - startMinutes) / 60) * HOUR_HEIGHT, 38);
+  const top = ((startMinutes - calendarStartMinutes) / 60) * hourHeight;
+  const gridHeight = Math.max(((endMinutes - startMinutes) / 60) * hourHeight, 38);
   const height = gridHeight + (rawEndMinutes > CALENDAR_END_MINUTES ? EVENING_EXTENSION_HEIGHT : 0);
 
   return {
@@ -95,8 +98,8 @@ function getEventLanes(events: ScheduleEvent[]) {
   return result;
 }
 
-function getEventStyle(event: ScheduleEvent, lane: EventLane | undefined, calendarStartMinutes: number) {
-  const style = getEventPosition(event.start, event.calendarEnd, calendarStartMinutes);
+function getEventStyle(event: ScheduleEvent, lane: EventLane | undefined, calendarStartMinutes: number, hourHeight: number) {
+  const style = getEventPosition(event.start, event.calendarEnd, calendarStartMinutes, hourHeight);
   if (!lane || lane.laneCount === 1) return style;
 
   const width = 100 / lane.laneCount;
@@ -120,6 +123,7 @@ export default function Home() {
   );
 
   const calendarStartMinutes = CALENDAR_START_BY_AUDIENCE[audience];
+  const hourHeight = HOUR_HEIGHT_BY_AUDIENCE[audience];
   const calendarStartHour = calendarStartMinutes / 60;
   const calendarHours = (CALENDAR_END_MINUTES - calendarStartMinutes) / 60;
   const hourLabels = Array.from({ length: calendarHours + 1 }, (_, index) => calendarStartHour + index);
@@ -268,7 +272,7 @@ export default function Home() {
           <div
             className="week-calendar"
             style={{
-              "--hour-height": `${HOUR_HEIGHT}px`,
+              "--hour-height": `${hourHeight}px`,
               "--calendar-hours": calendarHours,
             } as CSSProperties}
           >
@@ -288,7 +292,7 @@ export default function Home() {
                 <span
                   className={`time-label ${hour === calendarStartHour ? "time-label-first" : ""} ${hour === 18 ? "time-label-last" : ""}`}
                   key={hour}
-                  style={{ top: `${(hour - calendarStartHour) * HOUR_HEIGHT}px` }}
+                  style={{ top: `${(hour - calendarStartHour) * hourHeight}px` }}
                 >
                   {String(hour).padStart(2, "0")}:00
                 </span>
@@ -309,12 +313,13 @@ export default function Home() {
                 >
                   {dayEvents.map((event) => {
                     const continuesPastGrid = toMinutes(event.calendarEnd) > CALENDAR_END_MINUTES;
+                    const eventLane = eventLanes.get(event.id);
                     return (
                       <article
-                        className={`event-card event-${event.category} ${getDurationClass(event.start, event.calendarEnd)} ${continuesPastGrid ? "event-continues" : ""}`}
+                        className={`event-card event-${event.category} ${getDurationClass(event.start, event.calendarEnd)} ${eventLane && eventLane.laneCount > 1 ? "event-overlap" : ""} ${continuesPastGrid ? "event-continues" : ""}`}
                         id={`${audience}-${event.id}`}
                         key={event.id}
-                        style={getEventStyle(event, eventLanes.get(event.id), calendarStartMinutes)}
+                        style={getEventStyle(event, eventLane, calendarStartMinutes, hourHeight)}
                         aria-label={`${event.timeLabel}, ${event.title}${event.location ? `, ${event.location}` : ""}${event.note ? `, ${event.note}` : ""}`}
                       >
                         <div className="event-topline">

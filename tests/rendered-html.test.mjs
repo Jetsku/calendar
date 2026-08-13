@@ -66,7 +66,7 @@ test("serves the exchange calendar by default", async () => {
   assert.match(calendarEvent(calendar, "Lunch with ISOs (paid)"), /DTSTART.*T120000[\s\S]*DTEND.*T140000/);
   assert.match(calendarEvent(calendar, "fRecycling Market"), /DTSTART.*T133000[\s\S]*DTEND.*T140000/);
   assert.match(calendarEvent(calendar, "Final Project (for 4 fuksis only)"), /DTSTART.*T140000[\s\S]*DTEND.*T143000/);
-  assert.match(calendarEvent(calendar, "Student Guilds in ELEC"), /DTSTART.*T144500[\s\S]*DTEND.*T160000/);
+  assert.match(calendarEvent(calendar, "Student Guilds in ELEC"), /DTSTART.*T144500[\s\S]*DTEND.*T160000[\s\S]*LOCATION:TU2/);
   assert.match(calendarEvent(calendar, "Studies"), /LOCATION:U2\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Teekkari Life Lecture"), /LOCATION:A-Hall\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "SIKnik"), /DTSTART.*T171500/);
@@ -91,6 +91,7 @@ test("serves the separate Master's calendar from the audience URL", async () => 
   assert.match(calendar, /X-WR-CALNAME:SIK Orientation Week 2026.*Master/);
   assert.match(calendar, /Programme welcome session/);
   assert.match(unfoldedCalendar, /Not for CoDaS students/);
+  assert.match(calendarEvent(calendar, "Student Guilds in ELEC"), /DTSTART.*T144500[\s\S]*DTEND.*T160000[\s\S]*LOCATION:TU2/);
   assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 27);
   assert.equal((calendar.match(/UID:/g) ?? []).length, 27);
 });
