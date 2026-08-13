@@ -68,7 +68,7 @@ test("serves the exchange calendar by default", async () => {
   assert.match(calendarEvent(calendar, "Final Project (for 4 fuksis only)"), /DTSTART.*T140000[\s\S]*DTEND.*T143000/);
   assert.match(calendarEvent(calendar, "Student Guilds in ELEC"), /DTSTART.*T144500[\s\S]*DTEND.*T160000[\s\S]*LOCATION:TU2/);
   assert.match(calendarEvent(calendar, "Studies"), /LOCATION:U2\\, Otakaari 1/);
-  assert.match(calendarEvent(calendar, "Teekkari Life Lecture"), /LOCATION:A-Hall\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Teekkari Life Lecture"), /LOCATION:Hall A\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "SIKnik"), /DTSTART.*T171500/);
   assert.match(calendarEvent(calendar, "Settling in Finland"), /LOCATION:A-Hall\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Finnish way of living"), /DTSTART.*T134500[\s\S]*DTEND.*T151500/);
@@ -91,7 +91,16 @@ test("serves the separate Master's calendar from the audience URL", async () => 
   assert.match(calendar, /X-WR-CALNAME:SIK Orientation Week 2026.*Master/);
   assert.match(calendar, /Programme welcome session/);
   assert.match(unfoldedCalendar, /Not for CoDaS students/);
+  assert.match(calendarEvent(calendar, "Welcome to ELEC"), /LOCATION:TU2\\, Maarintie 8/);
+  assert.match(calendarEvent(calendar, "Studying at Aalto"), /MSc: 13:00–16:00 at TU2\. Joint MSc: 13:00–14:30 at AS1\./);
   assert.match(calendarEvent(calendar, "Student Guilds in ELEC"), /DTSTART.*T144500[\s\S]*DTEND.*T160000[\s\S]*LOCATION:TU2/);
+  assert.match(calendarEvent(calendar, "Study plan and course registration clinic 1"), /DTSTART.*T130000[\s\S]*DTEND.*T141500/);
+  assert.match(calendarEvent(calendar, "Study plan and course registration clinic 2"), /DTSTART.*T143000[\s\S]*DTEND.*T154500/);
+  assert.match(calendarEvent(calendar, "Teekkari Life Lecture"), /LOCATION:Hall A\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Display your academic integrity and intelligence"), /DTSTART.*T134500[\s\S]*DTEND.*T154500[\s\S]*LOCATION:AS2/);
+  assert.match(calendarEvent(calendar, "Better student life at Aalto"), /DTSTART.*T123000[\s\S]*DTEND.*T140000[\s\S]*LOCATION:Hall A\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Info session for Aalto BSc graduates"), /DTSTART.*T160000[\s\S]*DTEND.*T164500/);
+  assert.match(calendarEvent(calendar, "Info on tuition fees and scholarships"), /DTSTART.*T120000[\s\S]*DTEND.*T124500/);
   assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 27);
   assert.equal((calendar.match(/UID:/g) ?? []).length, 27);
 });
