@@ -19,8 +19,8 @@ export const scheduleMeta = {
   title: "SIK Orientation Week 2026",
   timeZone: "Europe/Helsinki",
   calendarFileName: "sik-orientation-week-2026.ics",
-  calendarSequence: 1,
-  lastModifiedUtc: "20260813T103000Z",
+  calendarSequence: 2,
+  lastModifiedUtc: "20260813T103719Z",
 } as const;
 
 export const audienceNames: Record<Audience, string> = {
@@ -52,7 +52,7 @@ const exchangeEvents: ScheduleEvent[] = [
 
   { id: "lunch-campus-tour", day: "tuesday", date: "2026-08-25", start: "11:00", calendarEnd: "13:00", timeLabel: "11:00–13:00", title: "Lunch with ISOs + Campus tour", category: "guild" },
   { id: "studias", day: "tuesday", date: "2026-08-25", start: "13:00", calendarEnd: "15:00", timeLabel: "13:00–15:00", title: "Studias", location: "U2, Otakaari 1", category: "school" },
-  { id: "teekkari-life", day: "tuesday", date: "2026-08-25", start: "16:00", calendarEnd: "18:00", timeLabel: "16:00–18:00", title: "Teekkari Life Lecture", location: "A-Hall, Otakaari 1", category: "kvtmk" },
+  { id: "teekkari-life", day: "tuesday", date: "2026-08-25", start: "16:15", calendarEnd: "17:15", timeLabel: "16:15–17:15", title: "Teekkari Life Lecture", location: "A-Hall, Otakaari 1", category: "kvtmk" },
   { id: "siknik", day: "tuesday", date: "2026-08-25", start: "18:00", calendarEnd: "20:00", timeLabel: "18:00 →", title: "SIKnik", location: "Guild room, Maarintie 8", category: "guild", openEnded: true },
 
   { id: "settling-finland", day: "wednesday", date: "2026-08-26", start: "12:30", calendarEnd: "13:30", timeLabel: "12:30–13:30", title: "Settling in Finland", location: "A-Hall, Otakaari 1", category: "school" },

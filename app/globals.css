@@ -426,6 +426,11 @@ a:focus-visible {
 .event-guild { --event-color: var(--guild); }
 .event-kvtmk { --event-color: var(--kvtmk); }
 
+.event-continues {
+  z-index: 5;
+  box-shadow: 0 4px 12px rgb(0 45 58 / 0.14);
+}
+
 .event-topline {
   display: flex;
   gap: 8px;

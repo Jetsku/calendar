@@ -54,6 +54,8 @@ test("serves the exchange calendar by default", async () => {
   assert.match(calendar, /X-WR-CALNAME:SIK Orientation Week 2026.*Exchange students/);
   assert.match(calendar, /TZID:Europe\/Helsinki/);
   assert.match(calendar, /REFRESH-INTERVAL;VALUE=DURATION:PT6H/);
+  assert.match(calendar, /DTSTART;TZID=Europe\/Helsinki:20260825T161500/);
+  assert.match(calendar, /DTEND;TZID=Europe\/Helsinki:20260825T171500/);
   assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 23);
   assert.equal((calendar.match(/UID:/g) ?? []).length, 23);
 });

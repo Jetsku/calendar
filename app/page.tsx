@@ -20,6 +20,7 @@ const filters: Array<{ key: "all" | Category; label: string }> = [
 const CALENDAR_START_MINUTES = 8 * 60;
 const CALENDAR_END_MINUTES = 18 * 60;
 const HOUR_HEIGHT = 88;
+const EVENING_EXTENSION_HEIGHT = 110;
 const hourLabels = Array.from({ length: 11 }, (_, index) => 8 + index);
 
 function toMinutes(time: string) {
@@ -29,9 +30,11 @@ function toMinutes(time: string) {
 
 function getEventPosition(start: string, end: string) {
   const startMinutes = Math.max(toMinutes(start), CALENDAR_START_MINUTES);
-  const endMinutes = Math.min(toMinutes(end), CALENDAR_END_MINUTES);
+  const rawEndMinutes = toMinutes(end);
+  const endMinutes = Math.min(rawEndMinutes, CALENDAR_END_MINUTES);
   const top = ((startMinutes - CALENDAR_START_MINUTES) / 60) * HOUR_HEIGHT;
-  const height = Math.max(((endMinutes - startMinutes) / 60) * HOUR_HEIGHT, 38);
+  const gridHeight = Math.max(((endMinutes - startMinutes) / 60) * HOUR_HEIGHT, 38);
+  const height = gridHeight + (rawEndMinutes > CALENDAR_END_MINUTES ? EVENING_EXTENSION_HEIGHT : 0);
 
   return {
     top: `${top}px`,
@@ -40,6 +43,7 @@ function getEventPosition(start: string, end: string) {
 }
 
 function getDurationClass(start: string, end: string) {
+  if (toMinutes(end) > CALENDAR_END_MINUTES) return "event-long";
   const visibleMinutes = Math.min(toMinutes(end), CALENDAR_END_MINUTES) - toMinutes(start);
   if (visibleMinutes <= 30) return "event-compact";
   if (visibleMinutes < 90) return "event-short";
