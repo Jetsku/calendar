@@ -35,6 +35,9 @@ test("server-renders the embeddable calendar", async () => {
   assert.match(html, /Master(?:'|&#x27;)s.*exchange students/i);
   assert.match(html, /Subscribe/);
   assert.match(html, /24(?:—|&mdash;)28/);
+  assert.match(html, /08:00/);
+  assert.match(html, /18:00/);
+  assert.match(html, /Scrollable weekly calendar from 8 AM to 6 PM/);
 });
 
 test("serves a subscribable calendar feed from the same schedule data", async () => {

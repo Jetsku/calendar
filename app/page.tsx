@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   categoryNames,
   scheduleDays,
@@ -14,6 +14,35 @@ const filters: Array<{ key: "all" | Category; label: string }> = [
   { key: "guild", label: "Guild" },
   { key: "kvtmk", label: "KVTMK" },
 ];
+
+const CALENDAR_START_MINUTES = 8 * 60;
+const CALENDAR_END_MINUTES = 18 * 60;
+const HOUR_HEIGHT = 88;
+const hourLabels = Array.from({ length: 11 }, (_, index) => 8 + index);
+
+function toMinutes(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return (hours * 60) + minutes;
+}
+
+function getEventPosition(start: string, end: string) {
+  const startMinutes = Math.max(toMinutes(start), CALENDAR_START_MINUTES);
+  const endMinutes = Math.min(toMinutes(end), CALENDAR_END_MINUTES);
+  const top = ((startMinutes - CALENDAR_START_MINUTES) / 60) * HOUR_HEIGHT;
+  const height = Math.max(((endMinutes - startMinutes) / 60) * HOUR_HEIGHT, 38);
+
+  return {
+    top: `${top}px`,
+    height: `${height}px`,
+  } as CSSProperties;
+}
+
+function getDurationClass(start: string, end: string) {
+  const visibleMinutes = Math.min(toMinutes(end), CALENDAR_END_MINUTES) - toMinutes(start);
+  if (visibleMinutes <= 30) return "event-compact";
+  if (visibleMinutes < 90) return "event-short";
+  return "event-long";
+}
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState<"all" | Category>("all");
@@ -130,35 +159,94 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="schedule-grid">
-          {scheduleDays.map((day) => {
-            const dayEvents = visibleEvents.filter((event) => event.day === day.key);
-            return (
-              <section className="day-column" key={day.key} aria-labelledby={`${day.key}-heading`}>
-                <header className="day-header">
-                  <p>{day.short}</p>
-                  <h2 id={`${day.key}-heading`}>{day.date}<span>.8.</span></h2>
-                </header>
-                <div className="day-events">
-                  {dayEvents.length ? dayEvents.map((event) => (
-                    <article className={`event-card event-${event.category}`} id={event.id} key={event.id}>
-                      <div className="event-topline">
-                        <time dateTime={`${event.date}T${event.start}`}>{event.timeLabel}</time>
-                        <span className="category">{categoryNames[event.category]}</span>
-                      </div>
+        <div className="calendar-scroll" tabIndex={0} aria-label="Scrollable weekly calendar from 8 AM to 6 PM">
+          <div
+            className="week-calendar"
+            style={{ "--hour-height": `${HOUR_HEIGHT}px` } as CSSProperties}
+          >
+            <div className="time-corner" aria-hidden="true">
+              <span>Helsinki</span>
+            </div>
+
+            {scheduleDays.map((day, dayIndex) => (
+              <header className={`day-header ${dayIndex === scheduleDays.length - 1 ? "day-header-last" : ""}`} key={day.key}>
+                <p>{day.short}</p>
+                <h2 id={`${day.key}-heading`}>{day.date}<span>.8.</span></h2>
+              </header>
+            ))}
+
+            <div className="time-axis" aria-hidden="true">
+              {hourLabels.map((hour) => (
+                <span
+                  className={`time-label ${hour === 8 ? "time-label-first" : ""} ${hour === 18 ? "time-label-last" : ""}`}
+                  key={hour}
+                  style={{ top: `${(hour - 8) * HOUR_HEIGHT}px` }}
+                >
+                  {String(hour).padStart(2, "0")}:00
+                </span>
+              ))}
+            </div>
+
+            {scheduleDays.map((day, dayIndex) => {
+              const dayEvents = visibleEvents.filter(
+                (event) => event.day === day.key && toMinutes(event.start) < CALENDAR_END_MINUTES,
+              );
+
+              return (
+                <section
+                  className={`day-track ${dayIndex === scheduleDays.length - 1 ? "day-track-last" : ""}`}
+                  key={`${day.key}-track`}
+                  aria-labelledby={`${day.key}-heading`}
+                >
+                  {dayEvents.map((event) => {
+                    const continuesPastGrid = toMinutes(event.calendarEnd) > CALENDAR_END_MINUTES;
+                    return (
+                      <article
+                        className={`event-card event-${event.category} ${getDurationClass(event.start, event.calendarEnd)} ${continuesPastGrid ? "event-continues" : ""}`}
+                        id={event.id}
+                        key={event.id}
+                        style={getEventPosition(event.start, event.calendarEnd)}
+                        aria-label={`${event.timeLabel}, ${event.title}${event.location ? `, ${event.location}` : ""}`}
+                      >
+                        <div className="event-topline">
+                          <time dateTime={`${event.date}T${event.start}`}>{event.timeLabel}</time>
+                          <span className="category">{categoryNames[event.category]}</span>
+                        </div>
+                        <h3>{event.title}</h3>
+                        {event.location && (
+                          <p className="location"><span>At</span>{event.location}</p>
+                        )}
+                        {continuesPastGrid && <p className="continues-marker">Continues after 18:00 ↓</p>}
+                      </article>
+                    );
+                  })}
+                </section>
+              );
+            })}
+
+            <div className="evening-label">
+              <strong>18:00+</strong>
+              <span>Evening</span>
+            </div>
+
+            {scheduleDays.map((day) => {
+              const eveningEvents = visibleEvents.filter(
+                (event) => event.day === day.key && toMinutes(event.start) >= CALENDAR_END_MINUTES,
+              );
+
+              return (
+                <section className="evening-cell" key={`${day.key}-evening`} aria-label={`${day.full} evening events`}>
+                  {eveningEvents.map((event) => (
+                    <article className={`evening-event event-${event.category}`} key={event.id}>
+                      <time dateTime={`${event.date}T${event.start}`}>{event.timeLabel}</time>
                       <h3>{event.title}</h3>
-                      {event.location && (
-                        <p className="location"><span>At</span>{event.location}</p>
-                      )}
-                      {event.openEnded && <p className="open-ended">Open-ended</p>}
+                      {event.location && <p>{event.location}</p>}
                     </article>
-                  )) : (
-                    <p className="empty-day">No events in this category.</p>
-                  )}
-                </div>
-              </section>
-            );
-          })}
+                  ))}
+                </section>
+              );
+            })}
+          </div>
         </div>
 
         <footer className="module-footer">
@@ -168,8 +256,8 @@ export default function Home() {
             <span className="legend-kvtmk">KVTMK</span>
           </div>
           <p>
-            Times use Europe/Helsinki. An arrow marks an open-ended event; its calendar
-            end time is approximate. Calendar apps choose their own subscription refresh interval.
+            The shared 08:00–18:00 axis keeps equal times aligned across every day.
+            Open-ended evening events continue below the grid. Times use Europe/Helsinki.
           </p>
         </footer>
       </section>
