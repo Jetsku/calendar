@@ -75,7 +75,7 @@ test("serves the exchange calendar by default", async () => {
   assert.match(calendarEvent(calendar, "How to make the most of your exchange"), /LOCATION:U2\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Friendling"), /LOCATION:U2\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Lunch break"), /DTSTART.*T120000[\s\S]*DTEND.*T143000/);
-  assert.match(calendarEvent(calendar, "Welcome Fair"), /DTSTART.*T120000[\s\S]*DTEND.*T150000[\s\S]*LOCATION:Undergraduate Centre lobby/);
+  assert.match(calendarEvent(calendar, "Welcome Fair"), /DTSTART.*T120000[\s\S]*DTEND.*T143000[\s\S]*LOCATION:Undergraduate Centre lobby/);
   assert.match(calendarEvent(calendar, "Better student life at Aalto"), /DTSTART.*T143000[\s\S]*DTEND.*T153000[\s\S]*LOCATION:A-Hall\\, Otakaari 1/);
   assert.match(calendarEvent(calendar, "Feedback session"), /LOCATION:Learning Hub/);
   assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 24);

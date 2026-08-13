@@ -21,8 +21,8 @@ export const scheduleMeta = {
   title: "SIK Orientation Week 2026",
   timeZone: "Europe/Helsinki",
   calendarFileName: "sik-orientation-week-2026.ics",
-  calendarSequence: 7,
-  lastModifiedUtc: "20260813T113855Z",
+  calendarSequence: 8,
+  lastModifiedUtc: "20260813T114226Z",
 } as const;
 
 export const audienceNames: Record<Audience, string> = {
@@ -64,7 +64,7 @@ const exchangeEvents: ScheduleEvent[] = [
   { id: "exchange-session", day: "thursday", date: "2026-08-27", start: "10:00", calendarEnd: "11:00", timeLabel: "10:00–11:00", title: "How to make the most of your exchange", location: "U2, Otakaari 1", category: "school" },
   { id: "friending", day: "thursday", date: "2026-08-27", start: "11:00", calendarEnd: "12:00", timeLabel: "11:00–12:00", title: "Friendling", location: "U2, Otakaari 1", category: "school" },
   { id: "lunch-break-thursday", day: "thursday", date: "2026-08-27", start: "12:00", calendarEnd: "14:30", timeLabel: "12:00–14:30", title: "Lunch break", category: "school" },
-  { id: "welcome-fair", day: "thursday", date: "2026-08-27", start: "12:00", calendarEnd: "15:00", timeLabel: "12:00–15:00", title: "Welcome Fair", location: "Undergraduate Centre lobby", category: "school" },
+  { id: "welcome-fair", day: "thursday", date: "2026-08-27", start: "12:00", calendarEnd: "14:30", timeLabel: "12:00–14:30", title: "Welcome Fair", location: "Undergraduate Centre lobby", category: "school" },
   { id: "better-student-life", day: "thursday", date: "2026-08-27", start: "14:30", calendarEnd: "15:30", timeLabel: "14:30–15:30", title: "Better student life at Aalto", location: "A-Hall, Otakaari 1", category: "school" },
   { id: "sik-as", day: "thursday", date: "2026-08-27", start: "16:00", calendarEnd: "19:00", timeLabel: "16:00 →", title: "SIK×AS fun", location: "Otaranta", category: "guild", openEnded: true },
 
