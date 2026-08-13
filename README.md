@@ -12,7 +12,7 @@ The project provides:
 
 See [EMBEDDING.md](./EMBEDDING.md) for the copy-paste integration and maintenance instructions.
 
-For Docker Hub and server deployment, see [DOCKER.md](./DOCKER.md).
+For Docker Hub and the ready-to-run Docker Compose server deployment, see [DOCKER.md](./DOCKER.md).
 
 ## Local development
 

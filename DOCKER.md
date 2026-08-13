@@ -52,18 +52,53 @@ docker tag jetsku/calendar:latest jetsku/calendar:2026-08-13
 docker push jetsku/calendar:2026-08-13
 ```
 
-## Run on the SIK server
+## Run on the SIK server with Docker Compose
+
+Download `compose.yaml` from the repository into its own directory and start it:
 
 ```bash
-docker pull jetsku/calendar:latest
-docker run -d \
-  --name sik-orientation-calendar \
-  --restart unless-stopped \
-  -p 127.0.0.1:8080:8080 \
-  jetsku/calendar:latest
+mkdir -p /opt/sik-orientation-calendar
+cd /opt/sik-orientation-calendar
+curl -fsSLO https://raw.githubusercontent.com/Jetsku/calendar/master/compose.yaml
+docker compose pull
+docker compose up -d
+docker compose ps
+curl --fail http://127.0.0.1:8080/healthz
+```
+
+The final command should print `ok`. The service binds only to `127.0.0.1:8080`, so it is not exposed directly to the internet.
+
+To deploy a newly published image:
+
+```bash
+cd /opt/sik-orientation-calendar
+docker compose pull
+docker compose up -d --remove-orphans
+docker image prune -f
+```
+
+These are also the commands the IT department can place in its update automation. Compose uses `jetsku/calendar:latest`, restarts the service after a server reboot, preserves the image health check, limits logs, runs with no Linux capabilities, and uses a read-only root filesystem.
+
+Useful checks:
+
+```bash
+docker compose ps
+docker compose logs --tail=100
+curl --fail http://127.0.0.1:8080/healthz
 ```
 
 The IT department should route a permanent HTTPS hostname, preferably `orientation.sahkoinsinoorikilta.fi`, to `http://127.0.0.1:8080`. Keep that hostname unchanged after students subscribe to the calendars.
+
+Example Nginx reverse-proxy location on the host:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
 
 The two linked feeds will then be:
 
