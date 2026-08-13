@@ -21,6 +21,13 @@ async function request(pathname) {
   );
 }
 
+function calendarEvent(calendar, summary) {
+  const unfolded = calendar.replaceAll("\r\n ", "");
+  return unfolded
+    .split("BEGIN:VEVENT")
+    .find((event) => event.includes(`SUMMARY:${summary}`)) ?? "";
+}
+
 test("server-renders the embeddable calendar", async () => {
   const response = await request("/");
   assert.equal(response.status, 200);
@@ -56,6 +63,20 @@ test("serves the exchange calendar by default", async () => {
   assert.match(calendar, /REFRESH-INTERVAL;VALUE=DURATION:PT6H/);
   assert.match(calendar, /DTSTART;TZID=Europe\/Helsinki:20260825T161500/);
   assert.match(calendar, /DTEND;TZID=Europe\/Helsinki:20260825T171500/);
+  assert.match(calendarEvent(calendar, "Lunch with ISOs (paid)"), /DTSTART.*T120000[\s\S]*DTEND.*T140000/);
+  assert.match(calendarEvent(calendar, "fRecycling Market"), /DTSTART.*T133000[\s\S]*DTEND.*T140000/);
+  assert.match(calendarEvent(calendar, "Final Project (for 4 fuksis only)"), /DTSTART.*T140000[\s\S]*DTEND.*T143000/);
+  assert.match(calendarEvent(calendar, "Student Guilds in ELEC"), /DTSTART.*T144500[\s\S]*DTEND.*T160000/);
+  assert.match(calendarEvent(calendar, "Studies"), /LOCATION:U2\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Teekkari Life Lecture"), /LOCATION:A-Hall\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "SIKnik"), /DTSTART.*T171500/);
+  assert.match(calendarEvent(calendar, "Settling in Finland"), /LOCATION:A-Hall\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Finnish way of living"), /DTSTART.*T134500[\s\S]*DTEND.*T151500/);
+  assert.match(calendarEvent(calendar, "How to make the most of your exchange"), /LOCATION:U2\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Friendling"), /LOCATION:U2\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Welcome Fair"), /LOCATION:Undergraduate Centre lobby/);
+  assert.match(calendarEvent(calendar, "Better student life at Aalto"), /LOCATION:A-Hall\\, Otakaari 1/);
+  assert.match(calendarEvent(calendar, "Feedback session"), /LOCATION:Learning Hub/);
   assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 23);
   assert.equal((calendar.match(/UID:/g) ?? []).length, 23);
 });

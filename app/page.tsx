@@ -8,6 +8,7 @@ import {
   scheduleDays,
   type Audience,
   type Category,
+  type ScheduleEvent,
 } from "./schedule";
 
 const filters: Array<{ key: "all" | Category; label: string }> = [
@@ -48,6 +49,60 @@ function getDurationClass(start: string, end: string) {
   if (visibleMinutes <= 30) return "event-compact";
   if (visibleMinutes < 90) return "event-short";
   return "event-long";
+}
+
+type EventLane = { lane: number; laneCount: number };
+
+function getEventLanes(events: ScheduleEvent[]) {
+  const sortedEvents = [...events].sort(
+    (a, b) => toMinutes(a.start) - toMinutes(b.start) || toMinutes(a.calendarEnd) - toMinutes(b.calendarEnd),
+  );
+  const result = new Map<string, EventLane>();
+  let cluster: ScheduleEvent[] = [];
+  let clusterEnd = -1;
+
+  function placeCluster() {
+    if (cluster.length === 0) return;
+
+    const laneEnds: number[] = [];
+    const placements = cluster.map((event) => {
+      const start = toMinutes(event.start);
+      let lane = laneEnds.findIndex((end) => end <= start);
+      if (lane === -1) lane = laneEnds.length;
+      laneEnds[lane] = toMinutes(event.calendarEnd);
+      return { event, lane };
+    });
+
+    placements.forEach(({ event, lane }) => {
+      result.set(event.id, { lane, laneCount: laneEnds.length });
+    });
+  }
+
+  sortedEvents.forEach((event) => {
+    const start = toMinutes(event.start);
+    if (cluster.length > 0 && start >= clusterEnd) {
+      placeCluster();
+      cluster = [];
+      clusterEnd = -1;
+    }
+    cluster.push(event);
+    clusterEnd = Math.max(clusterEnd, toMinutes(event.calendarEnd));
+  });
+  placeCluster();
+
+  return result;
+}
+
+function getEventStyle(event: ScheduleEvent, lane: EventLane | undefined) {
+  const style = getEventPosition(event.start, event.calendarEnd);
+  if (!lane || lane.laneCount === 1) return style;
+
+  const width = 100 / lane.laneCount;
+  return {
+    ...style,
+    left: `calc(${lane.lane * width}% + 4px)`,
+    right: `calc(${(lane.laneCount - lane.lane - 1) * width}% + 4px)`,
+  } as CSSProperties;
 }
 
 export default function Home() {
@@ -234,6 +289,7 @@ export default function Home() {
               const dayEvents = visibleEvents.filter(
                 (event) => event.day === day.key && toMinutes(event.start) < CALENDAR_END_MINUTES,
               );
+              const eventLanes = getEventLanes(dayEvents);
 
               return (
                 <section
@@ -248,7 +304,7 @@ export default function Home() {
                         className={`event-card event-${event.category} ${getDurationClass(event.start, event.calendarEnd)} ${continuesPastGrid ? "event-continues" : ""}`}
                         id={`${audience}-${event.id}`}
                         key={event.id}
-                        style={getEventPosition(event.start, event.calendarEnd)}
+                        style={getEventStyle(event, eventLanes.get(event.id))}
                         aria-label={`${event.timeLabel}, ${event.title}${event.location ? `, ${event.location}` : ""}${event.note ? `, ${event.note}` : ""}`}
                       >
                         <div className="event-topline">
