@@ -6,7 +6,7 @@ const INSERTION_HEADING = '<h3 id="isos">Freshman groups and ISOs</h3>';
 const calendarEmbed = `
 <div
   aria-label="Embedded SIK Orientation Week calendar preview"
-  style="box-sizing:border-box;width:100%;padding:0 24px 56px;background:#fff"
+  style="box-sizing:border-box;width:100%;padding:0 0 56px;background:#fff"
 >
   <div id="sik-orientation-calendar"></div>
 </div>

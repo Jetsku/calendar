@@ -36,6 +36,7 @@ a:focus-visible {
 
 .embed-page {
   width: 100%;
+  overflow-x: clip;
   padding: 0;
   background: var(--white);
 }
@@ -50,11 +51,29 @@ a:focus-visible {
 }
 
 .module-header {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: clamp(22px, 3vw, 42px);
   align-items: center;
   padding: clamp(28px, 4vw, 52px) clamp(22px, 4vw, 56px);
+  background: var(--aqua);
+  isolation: isolate;
+}
+
+.module-header::before,
+.subscribe-bar::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.module-header::before {
   background: var(--aqua);
 }
 
@@ -138,6 +157,7 @@ a:focus-visible {
 }
 
 .subscribe-bar {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(230px, 1fr) auto;
   gap: 30px;
@@ -145,6 +165,11 @@ a:focus-visible {
   padding: 22px clamp(22px, 4vw, 56px);
   background: var(--navy);
   color: var(--white);
+  isolation: isolate;
+}
+
+.subscribe-bar::before {
+  background: var(--navy);
 }
 
 .subscribe-copy {
