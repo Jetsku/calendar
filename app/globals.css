@@ -704,3 +704,71 @@ a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+.sik-preview-page {
+  min-height: 100vh;
+  background: var(--white);
+}
+
+.sik-preview-band {
+  display: flex;
+  gap: 28px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 30px clamp(24px, 3vw, 44px);
+  background: var(--aqua);
+}
+
+.sik-preview-band h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.sik-preview-band p {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sik-preview-content {
+  max-width: 970px;
+  margin: 0 auto;
+  padding: 42px 28px 36px;
+}
+
+.sik-preview-content h2 {
+  margin: 0 0 20px;
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  font-weight: 200;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+
+.sik-preview-content p {
+  margin: 0 0 18px;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.sik-preview-calendar {
+  width: 100%;
+  margin-top: 10px;
+  border-top: 7px solid var(--navy);
+}
+
+@media (max-width: 640px) {
+  .sik-preview-band {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 26px 20px;
+  }
+
+  .sik-preview-band p { font-size: 0.66rem; }
+  .sik-preview-content { padding: 32px 20px 28px; }
+  .sik-preview-content p { font-size: 0.92rem; line-height: 1.65; }
+}

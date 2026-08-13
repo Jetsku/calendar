@@ -103,3 +103,13 @@ test("ships the safe auto-resizing embed helper", async () => {
   assert.match(source, /sik-orientation-calendar:resize/);
   assert.match(source, /clipboard-write/);
 });
+
+test("serves the SIK-site embed preview", async () => {
+  const response = await request("/sik-embed-preview");
+  assert.equal(response.status, 200);
+
+  const html = await response.text();
+  assert.match(html, /Freshman groups and ISOs/);
+  assert.match(html, /sik-orientation-calendar/);
+  assert.match(html, /\/embed\.js/);
+});
