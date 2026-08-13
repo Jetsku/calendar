@@ -1,4 +1,10 @@
-import { categoryNames, scheduleEvents, scheduleMeta } from "../schedule";
+import {
+  audienceNames,
+  categoryNames,
+  scheduleByAudience,
+  scheduleMeta,
+  type Audience,
+} from "../schedule";
 
 const timeZoneLines = [
   "BEGIN:VTIMEZONE",
@@ -45,22 +51,35 @@ function foldIcsLine(line: string) {
   return parts.join("\r\n");
 }
 
-export async function GET() {
-  const eventLines = scheduleEvents.flatMap((event) => {
-    const description = event.openEnded
-      ? "The source schedule lists this event as open-ended. The calendar end time is an estimate; check the latest details with your ISOs."
-      : `${scheduleMeta.title} for ${scheduleMeta.audience}.`;
+function getAudience(request: Request): Audience {
+  return new URL(request.url).searchParams.get("audience") === "master"
+    ? "master"
+    : "exchange";
+}
+
+export async function GET(request: Request) {
+  const audience = getAudience(request);
+  const audienceName = audienceNames[audience];
+  const events = scheduleByAudience[audience];
+
+  const eventLines = events.flatMap((event) => {
+    const descriptionParts = [
+      event.openEnded
+        ? "The source schedule lists this event as open-ended. The calendar end time is an estimate; check the latest details with your ISOs."
+        : `${scheduleMeta.title} for ${audienceName}.`,
+      event.note,
+    ].filter(Boolean);
 
     return [
       "BEGIN:VEVENT",
-      `UID:${event.id}-2026@sik-orientation.local`,
+      `UID:${event.id}-${audience}-2026@sik-orientation.local`,
       `DTSTAMP:${scheduleMeta.lastModifiedUtc}`,
       `LAST-MODIFIED:${scheduleMeta.lastModifiedUtc}`,
       `SEQUENCE:${scheduleMeta.calendarSequence}`,
       `DTSTART;TZID=${scheduleMeta.timeZone}:${toIcsDate(event.date, event.start)}`,
       `DTEND;TZID=${scheduleMeta.timeZone}:${toIcsDate(event.date, event.calendarEnd)}`,
       `SUMMARY:${escapeIcs(event.title)}`,
-      `DESCRIPTION:${escapeIcs(description)}`,
+      `DESCRIPTION:${escapeIcs(descriptionParts.join("\n\n"))}`,
       `CATEGORIES:${categoryNames[event.category].toUpperCase()}`,
       ...(event.location ? [`LOCATION:${escapeIcs(event.location)}`] : []),
       "STATUS:CONFIRMED",
@@ -75,9 +94,9 @@ export async function GET() {
     "PRODID:-//SIK Orientation Week//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${scheduleMeta.title}`,
+    `X-WR-CALNAME:${scheduleMeta.title} — ${audienceName}`,
     `X-WR-TIMEZONE:${scheduleMeta.timeZone}`,
-    `X-WR-CALDESC:Live schedule for ${scheduleMeta.audience}`,
+    `X-WR-CALDESC:Live schedule for ${audienceName}`,
     "REFRESH-INTERVAL;VALUE=DURATION:PT6H",
     "X-PUBLISHED-TTL:PT6H",
     ...timeZoneLines,
@@ -92,7 +111,7 @@ export async function GET() {
     headers: {
       "Access-Control-Allow-Origin": "*",
       "Cache-Control": "public, max-age=300, s-maxage=300, must-revalidate",
-      "Content-Disposition": `inline; filename="${scheduleMeta.calendarFileName}"`,
+      "Content-Disposition": `inline; filename="${audience}-${scheduleMeta.calendarFileName}"`,
       "Content-Type": "text/calendar; charset=utf-8",
     },
   });

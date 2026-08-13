@@ -32,7 +32,9 @@ test("server-renders the embeddable calendar", async () => {
 
   const html = await response.text();
   assert.match(html, /Orientation week/);
-  assert.match(html, /Master(?:'|&#x27;)s.*exchange students/i);
+  assert.match(html, /Exchange/);
+  assert.match(html, /Master(?:'|&#x27;)s/i);
+  assert.match(html, /Choose student programme/i);
   assert.match(html, /Subscribe/);
   assert.match(html, /24(?:—|&mdash;)28/);
   assert.match(html, /08:00/);
@@ -40,7 +42,7 @@ test("server-renders the embeddable calendar", async () => {
   assert.match(html, /Scrollable weekly calendar from 8 AM to 6 PM/);
 });
 
-test("serves a subscribable calendar feed from the same schedule data", async () => {
+test("serves the exchange calendar by default", async () => {
   const response = await request("/orientation-week-2026.ics");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/calendar\b/i);
@@ -49,10 +51,24 @@ test("serves a subscribable calendar feed from the same schedule data", async ()
 
   const calendar = await response.text();
   assert.match(calendar, /BEGIN:VCALENDAR/);
+  assert.match(calendar, /X-WR-CALNAME:SIK Orientation Week 2026.*Exchange students/);
   assert.match(calendar, /TZID:Europe\/Helsinki/);
   assert.match(calendar, /REFRESH-INTERVAL;VALUE=DURATION:PT6H/);
   assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 23);
   assert.equal((calendar.match(/UID:/g) ?? []).length, 23);
+});
+
+test("serves the separate Master's calendar from the audience URL", async () => {
+  const response = await request("/orientation-week-2026.ics?audience=master");
+  assert.equal(response.status, 200);
+
+  const calendar = await response.text();
+  const unfoldedCalendar = calendar.replaceAll("\r\n ", "");
+  assert.match(calendar, /X-WR-CALNAME:SIK Orientation Week 2026.*Master/);
+  assert.match(calendar, /Programme welcome session/);
+  assert.match(unfoldedCalendar, /Not for CoDaS students/);
+  assert.equal((calendar.match(/BEGIN:VEVENT/g) ?? []).length, 27);
+  assert.equal((calendar.match(/UID:/g) ?? []).length, 27);
 });
 
 test("ships the safe auto-resizing embed helper", async () => {

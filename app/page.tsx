@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
+  audienceNames,
   categoryNames,
+  scheduleByAudience,
   scheduleDays,
-  scheduleEvents,
+  type Audience,
   type Category,
 } from "./schedule";
 
@@ -45,15 +47,25 @@ function getDurationClass(start: string, end: string) {
 }
 
 export default function Home() {
+  const [audience, setAudience] = useState<Audience>("exchange");
   const [activeCategory, setActiveCategory] = useState<"all" | Category>("all");
   const [copyLabel, setCopyLabel] = useState("Copy calendar URL");
 
   const visibleEvents = useMemo(
     () => activeCategory === "all"
-      ? scheduleEvents
-      : scheduleEvents.filter((event) => event.category === activeCategory),
-    [activeCategory],
+      ? scheduleByAudience[audience]
+      : scheduleByAudience[audience].filter((event) => event.category === activeCategory),
+    [activeCategory, audience],
   );
+
+  const calendarPath = `/orientation-week-2026.ics?audience=${audience}`;
+
+  useEffect(() => {
+    const requestedAudience = new URLSearchParams(window.location.search).get("audience");
+    if (requestedAudience === "master" || requestedAudience === "exchange") {
+      setAudience(requestedAudience);
+    }
+  }, []);
 
   useEffect(() => {
     const root = document.querySelector<HTMLElement>("[data-calendar-root]");
@@ -72,9 +84,9 @@ export default function Home() {
 
     const sendHeight = () => {
       const message = {
-          type: "sik-orientation-calendar:resize",
-          version: 1,
-          height: Math.ceil(root.getBoundingClientRect().height),
+        type: "sik-orientation-calendar:resize",
+        version: 1,
+        height: Math.ceil(root.getBoundingClientRect().height),
       };
 
       parentOrigins.forEach((origin) => window.parent.postMessage(message, origin));
@@ -93,7 +105,7 @@ export default function Home() {
   }, []);
 
   async function copyCalendarUrl() {
-    const url = `${window.location.origin}/orientation-week-2026.ics`;
+    const url = `${window.location.origin}${calendarPath}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopyLabel("URL copied");
@@ -104,17 +116,44 @@ export default function Home() {
   }
 
   function subscribeToCalendar() {
-    window.location.href = `webcal://${window.location.host}/orientation-week-2026.ics`;
+    window.location.href = `webcal://${window.location.host}${calendarPath}`;
+  }
+
+  function selectAudience(nextAudience: Audience) {
+    setAudience(nextAudience);
+    setCopyLabel("Copy calendar URL");
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("audience", nextAudience);
+    window.history.replaceState({}, "", url);
   }
 
   return (
     <main className="embed-page">
       <section className="calendar-module" data-calendar-root aria-labelledby="calendar-title">
         <header className="module-header">
-          <div>
-            <p className="eyebrow">Master&apos;s & exchange students</p>
+          <div className="module-title">
+            <p className="eyebrow">{audienceNames[audience]}</p>
             <h1 id="calendar-title">Orientation week <span>2026</span></h1>
           </div>
+
+          <div className="audience-toggle" role="group" aria-label="Choose student programme">
+            <button
+              type="button"
+              aria-pressed={audience === "exchange"}
+              onClick={() => selectAudience("exchange")}
+            >
+              Exchange
+            </button>
+            <button
+              type="button"
+              aria-pressed={audience === "master"}
+              onClick={() => selectAudience("master")}
+            >
+              Master&apos;s
+            </button>
+          </div>
+
           <div className="date-lockup" aria-label="24 to 28 August 2026">
             <strong>24—28</strong>
             <span>August · Otaniemi</span>
@@ -123,8 +162,8 @@ export default function Home() {
 
         <section className="subscribe-bar" aria-label="Calendar subscription">
           <div className="subscribe-copy">
-            <strong>Keep the schedule up to date</strong>
-            <span>Subscribe by URL to receive later changes in your calendar app.</span>
+            <strong>Keep your {audience === "master" ? "Master’s" : "Exchange"} schedule up to date</strong>
+            <span>The selected programme controls which calendar you subscribe to.</span>
           </div>
           <div className="subscribe-actions">
             <button className="action action-primary" type="button" onClick={subscribeToCalendar}>
@@ -133,7 +172,7 @@ export default function Home() {
             <button className="action action-secondary" type="button" onClick={copyCalendarUrl}>
               {copyLabel}
             </button>
-            <a className="snapshot-link" href="/orientation-week-2026.ics" download>
+            <a className="snapshot-link" href={calendarPath} download>
               One-time .ics ↓
             </a>
           </div>
@@ -203,10 +242,10 @@ export default function Home() {
                     return (
                       <article
                         className={`event-card event-${event.category} ${getDurationClass(event.start, event.calendarEnd)} ${continuesPastGrid ? "event-continues" : ""}`}
-                        id={event.id}
+                        id={`${audience}-${event.id}`}
                         key={event.id}
                         style={getEventPosition(event.start, event.calendarEnd)}
-                        aria-label={`${event.timeLabel}, ${event.title}${event.location ? `, ${event.location}` : ""}`}
+                        aria-label={`${event.timeLabel}, ${event.title}${event.location ? `, ${event.location}` : ""}${event.note ? `, ${event.note}` : ""}`}
                       >
                         <div className="event-topline">
                           <time dateTime={`${event.date}T${event.start}`}>{event.timeLabel}</time>
@@ -216,6 +255,7 @@ export default function Home() {
                         {event.location && (
                           <p className="location"><span>At</span>{event.location}</p>
                         )}
+                        {event.note && <p className="event-note">{event.note}</p>}
                         {continuesPastGrid && <p className="continues-marker">Continues after 18:00 ↓</p>}
                       </article>
                     );
@@ -241,6 +281,7 @@ export default function Home() {
                       <time dateTime={`${event.date}T${event.start}`}>{event.timeLabel}</time>
                       <h3>{event.title}</h3>
                       {event.location && <p>{event.location}</p>}
+                      {event.note && <p className="event-note">{event.note}</p>}
                     </article>
                   ))}
                 </section>
