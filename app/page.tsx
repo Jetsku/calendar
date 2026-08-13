@@ -128,7 +128,7 @@ export default function Home() {
   const calendarHours = (CALENDAR_END_MINUTES - calendarStartMinutes) / 60;
   const hourLabels = Array.from({ length: calendarHours + 1 }, (_, index) => calendarStartHour + index);
 
-  const calendarPath = `/orientation-week-2026.ics?audience=${audience}`;
+  const calendarPath = `/orientation-week-2026-${audience}.ics`;
 
   useEffect(() => {
     const requestedAudience = new URLSearchParams(window.location.search).get("audience");

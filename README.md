@@ -21,7 +21,20 @@ npm install
 npm run dev
 ```
 
-Then open `http://localhost:3000/`. The subscription feed is available at `http://localhost:3000/orientation-week-2026.ics`.
+Then open `http://localhost:3000/`. The linked feeds are available at:
+
+- `http://localhost:3000/orientation-week-2026-exchange.ics`
+- `http://localhost:3000/orientation-week-2026-master.ics`
+
+## Self-hosted release
+
+Build the static handoff package with:
+
+```bash
+npm run build:self-hosted
+```
+
+The upload-ready folder is created at `work/self-hosted/sik-orientation-calendar`.
 
 ## Editing events
 

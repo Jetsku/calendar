@@ -50,7 +50,7 @@ test("server-renders the embeddable calendar", async () => {
 });
 
 test("serves the exchange calendar by default", async () => {
-  const response = await request("/orientation-week-2026.ics");
+  const response = await request("/orientation-week-2026-exchange.ics");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/calendar\b/i);
   assert.match(response.headers.get("content-disposition") ?? "", /^inline;/i);
@@ -83,7 +83,7 @@ test("serves the exchange calendar by default", async () => {
 });
 
 test("serves the separate Master's calendar from the audience URL", async () => {
-  const response = await request("/orientation-week-2026.ics?audience=master");
+  const response = await request("/orientation-week-2026-master.ics");
   assert.equal(response.status, 200);
 
   const calendar = await response.text();

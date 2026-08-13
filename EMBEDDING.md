@@ -3,8 +3,8 @@
 This package exposes these stable public resources:
 
 - `/` — the responsive calendar module with an Exchange / Master’s toggle.
-- `/orientation-week-2026.ics?audience=exchange` — the live Exchange calendar feed.
-- `/orientation-week-2026.ics?audience=master` — the live Master’s calendar feed.
+- `/orientation-week-2026-exchange.ics` — the live Exchange calendar feed.
+- `/orientation-week-2026-master.ics` — the live Master’s calendar feed.
 
 ## Recommended embed
 
@@ -40,10 +40,10 @@ The buttons in the calendar automatically use the schedule selected in the toggl
 
 ```text
 Exchange:
-https://sik-orientation-2026.jereoino-03.chatgpt.site/orientation-week-2026.ics?audience=exchange
+https://sik-orientation-2026.jereoino-03.chatgpt.site/orientation-week-2026-exchange.ics
 
 Master’s:
-https://sik-orientation-2026.jereoino-03.chatgpt.site/orientation-week-2026.ics?audience=master
+https://sik-orientation-2026.jereoino-03.chatgpt.site/orientation-week-2026-master.ics
 ```
 
 The old URL without an `audience` parameter continues to serve the Exchange schedule.
@@ -65,6 +65,6 @@ For an update:
 3. Set `scheduleMeta.lastModifiedUtc` to the current UTC time in `YYYYMMDDTHHMMSSZ` format.
 4. Redeploy to the same public host.
 
-The module and both subscription feeds will then contain the same updated data. Keep the host and `/orientation-week-2026.ics` path stable for existing subscribers.
+The module and both subscription feeds will then contain the same updated data. Keep the host and both physical feed filenames stable for existing subscribers.
 
 If SIK later self-hosts this package or gives it a guild-controlled subdomain, replace the host in the snippets above before launch. Once students have subscribed, keep that chosen feed URL permanent.
